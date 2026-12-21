@@ -1,1 +1,102 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SITTA — Contact &amp; Délégués</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root { --accent: #00FFFF; --accent-glow: rgba(0, 255, 255, 0.25); }
+    body { background: #0a0a0a; color: #fff; font-family: 'Inter', sans-serif; }
+    .font-display { font-family: 'Space Grotesk', sans-serif; }
+    .accent-bg { background: var(--accent); color: #0a0a0a; }
+    .accent-text { color: var(--accent); }
+    .accent-border-hover:hover { border-color: var(--accent); box-shadow: 0 0 22px var(--accent-glow); }
+  </style>
+</head>
+<body class="antialiased">
+  <header class="sticky top-0 z-40 bg-[#0a0a0a]/95 backdrop-blur border-b border-white/15">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <a href="index.html" class="flex items-center gap-2.5">
+        <span class="w-3 h-3 accent-bg inline-block"></span>
+        <span class="font-display font-bold text-xl tracking-tight">SITTA</span>
+        <span class="text-xs font-mono uppercase text-neutral-400 hidden sm:inline">/ Contact</span>
+      </a>
+      <div class="flex items-center gap-2 sm:gap-3">
+        <a href="tracts.html" class="px-3 py-1.5 text-xs font-mono uppercase border border-white/20 hover:border-white rounded-sm hidden sm:inline-block">Tracts</a>
+        <a href="defenseurs.html" class="px-3 py-1.5 text-xs font-mono uppercase accent-bg font-bold rounded-sm">Défenseurs syndicaux</a>
+      </div>
+    </div>
+  </header>
 
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-12">
+    <section class="space-y-4">
+      <span class="font-mono text-xs uppercase tracking-widest accent-text">Échange 100 % confidentiel</span>
+      <h1 class="font-display font-bold text-4xl sm:text-5xl">Contacter le SITTA</h1>
+      <p class="text-neutral-300 max-w-3xl leading-relaxed">
+        Un souci de planning, une prime manquante, un entretien préalable ou une question sur vos droits ?
+        Contactez directement l'équipe de proximité ci-dessous. Et si votre dossier va jusqu'au conseil de prud'hommes, nos défenseurs syndicaux habilités peuvent vous assister et vous représenter.
+      </p>
+      <p class="text-xs font-mono text-neutral-400">
+        Mail syndical : <a href="mailto:sitta.contact@gmail.com" class="accent-text underline">sitta.contact@gmail.com</a> — Numéros directs à ajouter prochainement.
+      </p>
+    </section>
+
+    <!-- Les 3 responsables / délégués -->
+    <section class="grid grid-cols-1 md:grid-cols-3 gap-5">
+      <article class="bg-[#141414] border border-[#2a2a2a] accent-border-hover p-6 rounded-sm flex flex-col justify-between gap-4">
+        <div>
+          <span class="text-xs font-mono uppercase accent-text">Président</span>
+          <h2 class="font-display font-bold text-2xl mt-1">LAMKADEM Mohamed</h2>
+          <p class="text-sm text-neutral-400 mt-2">Direction du syndicat, négociations et suivi des dossiers sensibles.</p>
+          <p class="text-xs font-mono text-neutral-300 mt-3">Tél. : à venir</p>
+        </div>
+        <a href="mailto:sitta.contact@gmail.com?subject=Contact%20SITTA%20%E2%80%94%20LAMKADEM%20Mohamed%20(Pr%C3%A9sident)" class="text-center py-2.5 accent-bg font-display font-bold uppercase text-xs rounded-sm">
+          Écrire au Président
+        </a>
+      </article>
+
+      <article class="bg-[#141414] border border-[#2a2a2a] accent-border-hover p-6 rounded-sm flex flex-col justify-between gap-4">
+        <div>
+          <span class="text-xs font-mono uppercase accent-text">Trésorier</span>
+          <h2 class="font-display font-bold text-2xl mt-1">LAMKADEM Hamza</h2>
+          <p class="text-sm text-neutral-400 mt-2">Adhésions, cotisations, gestion syndicale et accompagnement des adhérents.</p>
+          <p class="text-xs font-mono text-neutral-300 mt-3">Tél. : à venir</p>
+        </div>
+        <a href="mailto:sitta.contact@gmail.com?subject=Contact%20SITTA%20%E2%80%94%20LAMKADEM%20Hamza%20(Tr%C3%A9sorier)" class="text-center py-2.5 accent-bg font-display font-bold uppercase text-xs rounded-sm">
+          Écrire au Trésorier
+        </a>
+      </article>
+
+      <article class="bg-[#141414] border border-[#2a2a2a] accent-border-hover p-6 rounded-sm flex flex-col justify-between gap-4">
+        <div>
+          <span class="text-xs font-mono uppercase accent-text">Élue CSE</span>
+          <h2 class="font-display font-bold text-2xl mt-1">FANON Aurelie</h2>
+          <p class="text-sm text-neutral-400 mt-2">Représentation au CSE, conditions de travail, alertes terrain et suivi quotidien.</p>
+          <p class="text-xs font-mono text-neutral-300 mt-3">Tél. : à venir</p>
+        </div>
+        <a href="mailto:sitta.contact@gmail.com?subject=Contact%20SITTA%20%E2%80%94%20FANON%20Aurelie%20(Elue%20CSE)" class="text-center py-2.5 accent-bg font-display font-bold uppercase text-xs rounded-sm">
+          Écrire à l'Élue CSE
+        </a>
+      </article>
+    </section>
+
+    <!-- Passerelle vers la page Défenseurs syndicaux -->
+    <section class="bg-[#181818] border border-white/20 p-6 sm:p-8 rounded-sm flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <div class="space-y-2 max-w-2xl">
+        <span class="text-xs font-mono uppercase accent-text">Assistance prud'homale</span>
+        <h2 class="font-display font-bold text-2xl sm:text-3xl">Besoin d'un défenseur syndical aux Prud'hommes ?</h2>
+        <p class="text-sm text-neutral-300 leading-relaxed">
+          Consultez la liste officielle des défenseurs syndicaux SITTA habilités en Île-de-France pour préparer votre dossier, vous faire assister à l'audience ou demander un contact direct.
+        </p>
+      </div>
+      <a href="defenseurs.html" class="btn-flashy accent-bg px-6 py-3.5 text-xs sm:text-sm font-display font-bold uppercase rounded-sm shrink-0 text-center">
+        Voir les défenseurs syndicaux →
+      </a>
+    </section>
+  </main>
+</body>
+</html>
