@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SITTA — Défenseurs Syndicaux</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root { --accent: #00FFFF; --accent-glow: rgba(0, 255, 255, 0.25); }
+    body { background: #0a0a0a; color: #fff; font-family: 'Inter', sans-serif; }
+    .font-display { font-family: 'Space Grotesk', sans-serif; }
+    .accent-bg { background: var(--accent); color: #0a0a0a; }
+    .accent-text { color: var(--accent); }
+    .accent-border-hover:hover { border-color: var(--accent); box-shadow: 0 0 20px var(--accent-glow); }
+  </style>
+</head>
+<body class="antialiased">
+  <header class="sticky top-0 z-40 bg-[#0a0a0a]/95 backdrop-blur border-b border-white/15">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <a href="index.html" class="flex items-center gap-2.5">
+        <span class="w-3 h-3 accent-bg inline-block"></span>
+        <span class="font-display font-bold text-xl tracking-tight">SITTA</span>
+        <span class="text-xs font-mono uppercase text-neutral-400 hidden sm:inline">/ Défenseurs syndicaux</span>
+      </a>
+      <div class="flex items-center gap-2 sm:gap-3">
+        <a href="tracts.html" class="px-3 py-1.5 text-xs font-mono uppercase border border-white/20 hover:border-white rounded-sm hidden sm:inline-block">Tracts</a>
+        <a href="index.html#adherer" class="px-3 py-1.5 text-xs font-mono uppercase accent-bg font-bold rounded-sm">Contact</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
+    <section class="bg-[#141414] border border-[#2a2a2a] p-6 sm:p-8 rounded-sm space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <span class="font-mono text-xs uppercase tracking-widest accent-text">Assistance prud'homale • Île-de-France</span>
+        <span class="text-xs font-mono text-neutral-400 border border-white/15 px-3 py-1">Mandats valables jusqu'au 18/07/2028</span>
+      </div>
+      <h1 class="font-display font-bold text-3xl sm:text-5xl">Défenseurs syndicaux SITTA</h1>
+      <p class="text-neutral-300 max-w-3xl leading-relaxed">
+        Besoin d'être assisté ou représenté devant un Conseil de prud'hommes ou une Cour d'appel en Île-de-France ?
+        Les défenseurs syndicaux désignés par le SITTA (arrêté préfectoral IDF-013-2026-07 du 6 juillet 2026, registre arrêté au 30 juin 2026) vous accompagnent dans la préparation de votre dossier, l'audience et la défense de vos droits.
+      </p>
+      <p class="text-xs font-mono text-neutral-400">
+        Sans numéro direct au registre : contactez la permanence syndicale via <a href="mailto:sitta.contact@gmail.com" class="accent-text underline">sitta.contact@gmail.com</a>.
+      </p>
+    </section>
+
+    <section class="flex flex-col sm:flex-row gap-3 sm:items-center justify-between">
+      <input id="def-search" type="search" placeholder="Rechercher un nom, prénom ou index AP..." class="w-full sm:max-w-md bg-[#141414] border border-[#2a2a2a] px-4 py-2.5 text-sm text-white placeholder-neutral-500 rounded-sm focus:outline-none focus:border-[var(--accent)]" />
+      <div class="flex items-center gap-3">
+        <label class="inline-flex items-center gap-2 text-xs font-mono text-neutral-300 cursor-pointer">
+          <input id="only-phone" type="checkbox" class="accent-[var(--accent)]" />
+          <span>Avec téléphone</span>
+        </label>
+        <span id="def-count" class="text-xs font-mono uppercase text-neutral-400 border border-white/20 px-3 py-1.5">64 défenseurs</span>
+      </div>
+    </section>
+
+    <section id="def-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></section>
+
+    <!-- Modale de prise de contact ciblée -->
+    <div id="def-modal" class="hidden fixed inset-0 bg-black/85 z-50 p-4 items-center justify-center">
+      <div class="bg-[#141414] border border-[#2a2a2a] w-full max-w-lg p-6 rounded-sm space-y-4">
+        <div class="flex items-center justify-between border-b border-[#2a2a2a] pb-3">
+          <h2 id="def-modal-title" class="font-display font-bold text-xl">Contacter un défenseur</h2>
+          <button id="def-modal-close" type="button" class="text-xs font-mono uppercase px-2.5 py-1 bg-[#2a2a2a] rounded-sm">Fermer</button>
+        </div>
+        <form id="def-form" class="space-y-3">
+          <input id="def-target" name="defenseur" type="text" readonly class="w-full bg-[#0a0a0a] border border-white/20 px-3 py-2 text-sm accent-text font-mono rounded-sm" />
+          <input name="email" type="email" required placeholder="Votre email (perso recommandé)" class="w-full bg-[#0a0a0a] border border-white/20 px-3 py-2 text-sm text-white rounded-sm" />
+          <input name="conseil" type="text" placeholder="Conseil de prud'hommes / dossier (ex: Bobigny, Paris...)" class="w-full bg-[#0a0a0a] border border-white/20 px-3 py-2 text-sm text-white rounded-sm" />
+          <textarea name="message" rows="4" required placeholder="Décrivez brièvement votre situation ou convocation..." class="w-full bg-[#0a0a0a] border border-white/20 px-3 py-2 text-sm text-white rounded-sm"></textarea>
+          <button type="submit" class="w-full py-3 accent-bg font-display font-bold uppercase text-sm rounded-sm">Envoyer la demande</button>
+        </form>
+        <p id="def-sent" class="hidden text-sm text-neutral-300 bg-[#0a0a0a] border border-white/15 p-3 rounded-sm">
+          Demande enregistrée localement. Pour un envoi réel par email, branchez ce formulaire sur Formspree ou Web3Forms.
+        </p>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const MAIL_SYNDICAT = 'sitta.contact@gmail.com';
+    const DEFENSEURS = [
+      { n:1, ap:"p. 7 / 34", nom:"ACHOUR", prenom:"Hamza", tel:"" },
+      { n:2, ap:"p. 10 / 104", nom:"ALLEG", prenom:"Nouredine", tel:"" },
+      { n:3, ap:"p. 10 / 105", nom:"ALLEG", prenom:"Mohamed", tel:"06 65 77 07 66" },
+      { n:4, ap:"p. 11 / 106", nom:"ALLEG", prenom:"Lydia", tel:"" },
+      { n:5, ap:"p. 13 / 149", nom:"AMRI", prenom:"Ryad", tel:"" },
+      { n:6, ap:"p. 13 / 167", nom:"AQUAD", prenom:"Mohamed", tel:"06 64 54 96 25" },
+      { n:7, ap:"p. 15 / 200", nom:"AUBRY", prenom:"Sebastien", tel:"" },
+      { n:8, ap:"p. 17 / 234", nom:"BAKHA", prenom:"Zohair", tel:"06 17 07 42 20" },
+      { n:9, ap:"p. 18 / 268", nom:"BATHILY", prenom:"Hamidou", tel:"" },
+      { n:10, ap:"p. 18 / 269", nom:"BATHILY", prenom:"Omar", tel:"" },
+      { n:11, ap:"p. 21 / 318", nom:"BEN AHMED", prenom:"Mohand Elhocine", tel:"" },
+      { n:12, ap:"p. 22 / 339", nom:"BENABID", prenom:"Sidi Mohamed", tel:"06 58 60 22 87" },
+      { n:13, ap:"p. 23 / 368", nom:"BENKASSOU", prenom:"Abderahman", tel:"" },
+      { n:14, ap:"p. 23 / 372", nom:"BENMERZOUG", prenom:"Mohamed", tel:"07 64 45 82 78" },
+      { n:15, ap:"p. 24 / 388", nom:"BENTAKA", prenom:"Amina", tel:"" },
+      { n:16, ap:"p. 25 / 403", nom:"BERREHILI", prenom:"Hicham", tel:"" },
+      { n:17, ap:"index 425", nom:"BIZMAQUEN", prenom:"Redouane", tel:"06 46 62 82 16" },
+      { n:18, ap:"p. 26 / 440", nom:"BOMOU", prenom:"Mahamadou", tel:"" },
+      { n:19, ap:"p. 27 / 451", nom:"BORDEY", prenom:"Nicolas", tel:"" },
+      { n:20, ap:"p. 29 / 500", nom:"BOUKRI", prenom:"Souade", tel:"06 95 48 51 69" },
+      { n:21, ap:"p. 30 / 513", nom:"BOUNOUH", prenom:"Othmane", tel:"" },
+      { n:22, ap:"p. 30 / 522", nom:"BOUSTAQUI", prenom:"Akim", tel:"07 88 31 12 35" },
+      { n:23, ap:"p. 34 / 603", nom:"CHAHBOUB", prenom:"Rayan", tel:"06 75 87 89 48" },
+      { n:24, ap:"p. 35 / 614", nom:"CHAOURI", prenom:"Latifa", tel:"06 61 62 95 97" },
+      { n:25, ap:"p. 35 / 615", nom:"CHAPITEAU", prenom:"Teddy", tel:"06 51 56 16 55" },
+      { n:26, ap:"p. 35 / 618", nom:"CHARLES", prenom:"Carole", tel:"" },
+      { n:27, ap:"p. 35 / 619", nom:"CHARPENTIER", prenom:"Richard", tel:"06 46 42 78 66" },
+      { n:28, ap:"p. 35 / 626", nom:"CHEIKH", prenom:"Mahdi", tel:"" },
+      { n:29, ap:"p. 37 / 657", nom:"CIVILETTI", prenom:"Lorenzo", tel:"" },
+      { n:30, ap:"p. 40 / 719", nom:"DAHMANI", prenom:"Sofiane", tel:"" },
+      { n:31, ap:"p. 43 / 791", nom:"DIACKO", prenom:"Amadou", tel:"" },
+      { n:32, ap:"p. 44 / 804", nom:"DIALLO", prenom:"Hamza", tel:"06 03 40 63 54" },
+      { n:33, ap:"p. 45 / 840", nom:"DIOP ELHADJI", prenom:"Mamadou Lamine", tel:"" },
+      { n:34, ap:"p. 46 / 849", nom:"DJEBBAR", prenom:"Sabrina", tel:"07 43 50 82 22" },
+      { n:35, ap:"p. 49 / 916", nom:"DUYCK", prenom:"Fabienne", tel:"" },
+      { n:36, ap:"p. 50 / 932", nom:"EL AOMARI", prenom:"Jalal", tel:"06 12 13 57 94" },
+      { n:37, ap:"p. 50 / 942", nom:"EL HADJI MAMADOU", prenom:"Lamine Diop", tel:"" },
+      { n:38, ap:"p. 52 / 971", nom:"ELMIN", prenom:"Frédéric", tel:"" },
+      { n:39, ap:"p. 54 / 1011", nom:"FANON", prenom:"Aurelie", tel:"" },
+      { n:40, ap:"p. 58 / 1101", nom:"GHIAT", prenom:"Kenzi", tel:"06 75 87 89 48" },
+      { n:41, ap:"p. 59 / 1121", nom:"GOTTE", prenom:"Sebastien", tel:"06 83 67 50 80" },
+      { n:42, ap:"p. 59 / 1122", nom:"GOUDEY", prenom:"Arnaud", tel:"06 50 64 42 33" },
+      { n:43, ap:"p. 62 / 1192", nom:"HAMLAT", prenom:"Abdelhak", tel:"" },
+      { n:44, ap:"p. 65 / 1252", nom:"ISIK", prenom:"Savas", tel:"06 21 15 88 65" },
+      { n:45, ap:"p. 66 / 1276", nom:"JEBBARI", prenom:"Ymrane", tel:"" },
+      { n:46, ap:"p. 66 / 1279", nom:"JELASSI", prenom:"Chedli", tel:"" },
+      { n:47, ap:"p. 67 / 1282", nom:"JENDARI", prenom:"Abdellah", tel:"06 51 20 60 02" },
+      { n:48, ap:"p. 70 / 1345", nom:"KESKAS", prenom:"Nabil", tel:"" },
+      { n:49, ap:"p. 70 / 1348", nom:"KESSAL", prenom:"Ines", tel:"" },
+      { n:50, ap:"p. 70 / 1354", nom:"KHALIF", prenom:"Mehdy", tel:"06 21 71 16 93" },
+      { n:51, ap:"p. 72 / 1396", nom:"KORT", prenom:"Mohamed", tel:"06 75 87 89 48" },
+      { n:52, ap:"p. 73 / 1415", nom:"LAAROUSSI", prenom:"Belyamine", tel:"06 75 87 89 48" },
+      { n:53, ap:"p. 79 / 1538", nom:"LOPEZ", prenom:"Christopher", tel:"07 64 24 53 81" },
+      { n:54, ap:"p. 85 / 1671", nom:"MEDJBER CROCE", prenom:"Driss", tel:"" },
+      { n:55, ap:"p. 90 / 1770", nom:"MOUTTOUS", prenom:"Said", tel:"06 48 12 01 74" },
+      { n:56, ap:"p. 97 / 1930", nom:"PICOT", prenom:"Julien", tel:"06 75 87 89 48" },
+      { n:57, ap:"p. 102 / 2020", nom:"RIEDEL", prenom:"Eric", tel:"06 75 87 89 48" },
+      { n:58, ap:"p. 102 / 2032", nom:"RODRIGUES", prenom:"Frederic", tel:"07 60 36 76 49" },
+      { n:59, ap:"p. 104 / 2070", nom:"SAHO", prenom:"Fatoumata", tel:"" },
+      { n:60, ap:"p. 105 / 2092", nom:"SALEM EL BADRI", prenom:"Marwane", tel:"" },
+      { n:61, ap:"p. 106 / 2106", nom:"SAMBOU", prenom:"Jules Thade", tel:"" },
+      { n:62, ap:"p. 113 / 2252", nom:"TAS", prenom:"Ebru", tel:"06 67 21 77 75" },
+      { n:63, ap:"p. 114 / 2276", nom:"TERRAS", prenom:"Zakiya", tel:"06 67 36 71 98" },
+      { n:64, ap:"p. 122 / 2449", nom:"ZERRAI", prenom:"Nabil", tel:"07 81 17 79 32" }
+    ];
+
+    const grid = document.getElementById('def-grid');
+    const search = document.getElementById('def-search');
+    const onlyPhone = document.getElementById('only-phone');
+    const count = document.getElementById('def-count');
+    const modal = document.getElementById('def-modal');
+    const target = document.getElementById('def-target');
+    const form = document.getElementById('def-form');
+    const sent = document.getElementById('def-sent');
+
+    function render() {
+      const q = search.value.trim().toLowerCase();
+      const list = DEFENSEURS.filter((d) => {
+        if (onlyPhone.checked && !d.tel) return false;
+        if (!q) return true;
+        return `${d.nom} ${d.prenom} ${d.ap} ${d.n}`.toLowerCase().includes(q);
+      });
+      count.textContent = `${list.length} défenseur${list.length > 1 ? 's' : ''}`;
+      grid.innerHTML = list.map((d) => {
+        const mailHref = `mailto:${MAIL_SYNDICAT}?subject=${encodeURIComponent(`Demande défenseur syndical — ${d.nom} ${d.prenom}`)}`;
+        return `
+          <article class="bg-[#141414] border border-[#2a2a2a] accent-border-hover p-4 rounded-sm flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex items-center justify-between text-xs font-mono text-neutral-400">
+                <span>#${d.n}</span>
+                <span>${d.ap}</span>
+              </div>
+              <h2 class="font-display font-bold text-lg text-white mt-1">${d.nom} ${d.prenom}</h2>
+              <p class="text-xs font-mono mt-1 ${d.tel ? 'accent-text' : 'text-neutral-300'}">
+                ${d.tel ? d.tel : `<a href="${mailHref}" class="hover:underline">${MAIL_SYNDICAT}</a>`}
+              </p>
+            </div>
+            <div class="flex flex-wrap gap-2 pt-2 border-t border-white/10">
+              ${d.tel
+                ? `<a href="tel:${d.tel.replace(/\s+/g,'')}" class="px-3 py-1.5 text-xs font-mono uppercase border border-white/25 hover:border-white rounded-sm">Appeler</a>`
+                : `<a href="${mailHref}" class="px-3 py-1.5 text-xs font-mono uppercase border border-white/25 hover:border-white rounded-sm">Mail direct</a>`
+              }
+              <button type="button" data-def="${d.nom} ${d.prenom}" class="open-def px-3 py-1.5 text-xs font-mono uppercase accent-bg font-bold rounded-sm">Contacter</button>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('.open-def').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          target.value = btn.dataset.def;
+          form.classList.remove('hidden');
+          sent.classList.add('hidden');
+          modal.classList.remove('hidden');
+          modal.classList.add('flex');
+        });
+      });
+    }
+
+    search.addEventListener('input', render);
+    onlyPhone.addEventListener('change', render);
+    document.getElementById('def-modal-close').addEventListener('click', () => {
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    });
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      form.classList.add('hidden');
+      sent.classList.remove('hidden');
+    });
+    render();
+  </script>
+</body>
+</html>
