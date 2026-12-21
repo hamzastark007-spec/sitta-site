@@ -302,12 +302,12 @@
             </p>
           </div>
 
-          <button id="download-pdf-btn" type="button" class="btn-flashy shrink-0 inline-flex items-center justify-center gap-2.5 px-6 py-3.5 text-sm rounded-sm">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <path stroke-linecap="square" d="M12 3v12m0 0-4-4m4 4 4-4M4 17v3h16v-3" />
-            </svg>
-            <span>Télécharger le PDF intégral</span>
-          </button>
+         <a href="CCN-TA-PS-edition-2019-VD-MAJ-29.05.19.pdf" download class="btn-flashy shrink-0 inline-flex items-center justify-center gap-2.5 px-6 py-3.5 text-sm rounded-sm">
+  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+    <path stroke-linecap="square" d="M12 3v12m0 0-4-4m4 4 4-4M4 17v3h16v-3" />
+  </svg>
+  <span>Télécharger le PDF intégral</span>
+</a>
         </div>
 
         <!-- Moteur de recherche en direct -->
@@ -830,11 +830,6 @@
         searchInput.value = btn.dataset.query;
         filterConvention(btn.dataset.query);
       });
-    });
-
-    // 6. Simulation téléchargement PDF intégral
-    document.getElementById('download-pdf-btn').addEventListener('click', () => {
-      showToast('Téléchargement simulé : Convention_SITTA_2026.pdf');
     });
 
     // 7. Formulaire de contact / adhésion confidentiel
