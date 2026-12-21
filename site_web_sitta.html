@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="fr" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SITTA — Syndicat Indépendant du Transport et du Transport Aérien</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Space Grotesk (titres) & Inter (corps) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Space Grotesk', 'sans-serif'],
+          },
+          colors: {
+            sitta: {
+              black: '#0a0a0a',
+              dark: '#181818',
+              white: '#ffffff',
+            },
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Variables CSS dynamiques pour la DA SITTA */
+    :root {
+      --accent: #00FFFF; /* Cyan par défaut */
+      --accent-glow: rgba(0, 255, 255, 0.25);
+      --accent-text: #0a0a0a;
+    }
+
+    body {
+      background-color: #0a0a0a;
+      color: #ffffff;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Utilitaires liés à la couleur d'accentuation dynamique */
+    .accent-bg {
+      background-color: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .accent-text {
+      color: var(--accent);
+    }
+
+    .accent-border {
+      border-color: var(--accent);
+    }
+
+    .accent-border-hover:hover {
+      border-color: var(--accent);
+      box-shadow: 0 0 24px var(--accent-glow);
+    }
+
+    .btn-flashy {
+      background-color: var(--accent);
+      color: #0a0a0a;
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      transition: transform 0.15s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+    }
+
+    .btn-flashy:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 22px var(--accent-glow);
+    }
+
+    .btn-flashy:active {
+      transform: translateY(0);
+    }
+
+    /* Style brut pour le focus des champs de saisie */
+    .sitta-input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+
+    /* Animation fluide pour les accordéons */
+    .accordion-content {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.28s ease-out;
+    }
+
+    .accordion-item.open .accordion-content {
+      grid-template-rows: 1fr;
+    }
+
+    .accordion-item.open {
+      border-color: var(--accent);
+      box-shadow: 0 0 24px var(--accent-glow);
+    }
+
+    .accordion-item.open .accordion-icon {
+      transform: rotate(45deg);
+      color: var(--accent);
+    }
+
+    .accordion-inner {
+      overflow: hidden;
+    }
+
+    .accordion-icon {
+      transition: transform 0.25s ease, color 0.2s ease;
+    }
+
+    .accordion-icon {
+      transition: transform 0.25s ease;
+    }
+
+    .accordion-item.open .accordion-icon {
+      transform: rotate(45deg);
+    }
+
+    /* Grille de fond subtile façon radar / plan de vol */
+    .radar-grid {
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+      background-size: 48px 48px;
+    }
+
+    /* Surlignage des résultats de recherche */
+    mark.sitta-mark {
+      background-color: var(--accent);
+      color: #0a0a0a;
+      padding: 0 3px;
+      border-radius: 2px;
+      font-weight: 600;
+    }
+
+    /* Toast de notification */
+    #toast {
+      transform: translateY(120%);
+      opacity: 0;
+      transition: transform 0.25s ease, opacity 0.25s ease;
+    }
+
+    #toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-white selection:text-black">
+
+  <!-- ===================== BARRE DE NAVIGATION FIXE ===================== -->
+  <header class="fixed top-0 left-0 right-0 z-50 bg-[#0a0a0a]/95 backdrop-blur-md border-b border-white/15">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 sm:h-20">
+        <!-- Logo SITTA -->
+        <a href="#accueil" class="flex items-center gap-2.5 group">
+          <span class="w-3 h-3 accent-bg inline-block transition-transform group-hover:scale-125"></span>
+          <span class="font-display font-bold text-2xl tracking-tight text-white">SITTA</span>
+        </a>
+
+        <!-- Liens Bureau -->
+        <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-neutral-300">
+          <a href="#accueil" class="hover:text-white transition-colors">Accueil</a>
+          <a href="#convention" class="hover:text-white transition-colors">Convention Collective</a>
+          <a href="#actualites" class="hover:text-white transition-colors">Vos Droits &amp; Actus</a>
+          <a href="#adherer" class="hover:text-white transition-colors">Contact</a>
+        </nav>
+
+        <!-- Bouton CTA + Menu Mobile -->
+        <div class="flex items-center gap-3">
+          <a href="#adherer" class="btn-flashy px-4 sm:px-5 py-2.5 text-xs sm:text-sm rounded-sm">
+            ADHÉRER
+          </a>
+          <button id="mobile-menu-btn" aria-label="Ouvrir le menu" class="md:hidden p-2 text-white border border-white/20 rounded-sm hover:border-white">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="square" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Menu Mobile Déroulant -->
+    <div id="mobile-menu" class="hidden md:hidden bg-[#0a0a0a] border-t border-white/15 px-4 py-4 space-y-3">
+      <a href="#accueil" class="block py-2 text-base font-medium text-neutral-200 hover:text-white border-b border-white/10">Accueil</a>
+      <a href="#convention" class="block py-2 text-base font-medium text-neutral-200 hover:text-white border-b border-white/10">Convention Collective</a>
+      <a href="#actualites" class="block py-2 text-base font-medium text-neutral-200 hover:text-white border-b border-white/10">Vos Droits &amp; Actus</a>
+      <a href="#adherer" class="block py-2 text-base font-medium accent-text">Adhérer / Contact</a>
+    </div>
+  </header>
+
+  <main>
+    <!-- ===================== SECTION HERO (ACCUEIL) ===================== -->
+    <section id="accueil" class="relative min-h-screen flex flex-col justify-between pt-28 pb-12 bg-[#0a0a0a] radar-grid overflow-hidden border-b border-white/15">
+      <!-- Illustration SVG abstraite d'aviation / radar en noir et blanc -->
+      <div class="pointer-events-none absolute inset-0 flex items-center justify-end overflow-hidden opacity-35">
+        <svg viewBox="0 0 900 700" class="w-[140%] sm:w-[95%] lg:w-[70%] h-auto translate-x-[12%] -translate-y-[4%]" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Cercles radar -->
+          <circle cx="540" cy="350" r="140" stroke="white" stroke-opacity="0.22" stroke-width="1" />
+          <circle cx="540" cy="350" r="240" stroke="white" stroke-opacity="0.16" stroke-width="1" stroke-dasharray="6 8" />
+          <circle cx="540" cy="350" r="340" stroke="white" stroke-opacity="0.1" stroke-width="1" />
+          <!-- Axes de piste -->
+          <line x1="120" y1="350" x2="900" y2="350" stroke="white" stroke-opacity="0.15" stroke-width="1" />
+          <line x1="540" y1="0" x2="540" y2="700" stroke="white" stroke-opacity="0.15" stroke-width="1" />
+          <line x1="250" y1="640" x2="830" y2="60" stroke="white" stroke-opacity="0.18" stroke-width="1.5" />
+          <!-- Silhouette géométrique d'avion de ligne vue de dessus -->
+          <g transform="translate(540, 350) rotate(-38)">
+            <!-- Fuselage -->
+            <path d="M-190 0 C-170 -16 -90 -18 120 -15 C175 -14 210 -6 225 0 C210 6 175 14 120 15 C-90 18 -170 16 -190 0 Z" fill="#181818" stroke="white" stroke-width="1.5" stroke-opacity="0.85"/>
+            <!-- Ailes principales -->
+            <path d="M35 -16 L-55 -195 L-88 -195 L-38 -17 Z" fill="#0a0a0a" stroke="white" stroke-width="1.5" stroke-opacity="0.85"/>
+            <path d="M35 16 L-55 195 L-88 195 L-38 17 Z" fill="#0a0a0a" stroke="white" stroke-width="1.5" stroke-opacity="0.85"/>
+            <!-- Empennage arrière -->
+            <path d="M-142 -12 L-190 -78 L-210 -78 L-176 -8 Z" fill="#0a0a0a" stroke="white" stroke-width="1.2" stroke-opacity="0.75"/>
+            <path d="M-142 12 L-190 78 L-210 78 L-176 8 Z" fill="#0a0a0a" stroke="white" stroke-width="1.2" stroke-opacity="0.75"/>
+            <!-- Réacteurs -->
+            <rect x="-8" y="-82" width="46" height="16" rx="4" fill="#181818" stroke="white" stroke-width="1.2" stroke-opacity="0.8"/>
+            <rect x="-8" y="66" width="46" height="16" rx="4" fill="#181818" stroke="white" stroke-width="1.2" stroke-opacity="0.8"/>
+          </g>
+          <!-- Repères techniques -->
+          <rect x="648" y="210" width="84" height="24" stroke="white" stroke-opacity="0.3" fill="#0a0a0a"/>
+          <text x="658" y="226" fill="white" fill-opacity="0.55" font-family="Space Grotesk, sans-serif" font-size="11">LFPG / LFPO</text>
+        </svg>
+      </div>
+
+      <!-- Contenu principal du Hero -->
+      <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full my-auto py-8 sm:py-12">
+        <div class="inline-flex items-center gap-2 border border-white/25 bg-[#181818]/90 px-3.5 py-1.5 mb-6 sm:mb-8">
+          <span class="w-2 h-2 rounded-full accent-bg animate-pulse"></span>
+          <span class="text-xs font-mono uppercase tracking-widest text-neutral-200">Organisation Syndicale Indépendante</span>
+        </div>
+
+        <h1 class="font-display font-bold text-7xl sm:text-8xl md:text-[10.5rem] leading-[0.88] tracking-tighter text-white">
+          SITTA<span class="accent-text">.</span>
+        </h1>
+
+        <p class="mt-5 sm:mt-6 max-w-2xl text-xl sm:text-2xl md:text-3xl font-display font-medium text-neutral-200 leading-snug">
+          Syndicat Indépendant du Transport et du Transport Aérien
+        </p>
+
+        <p class="mt-4 max-w-xl text-sm sm:text-base text-neutral-400 leading-relaxed">
+          Défense concrète des salariés du ciel et du sol. Indépendant de tout parti et de toute direction, pour des droits clairs, accessibles en deux clics entre deux vacations.
+        </p>
+
+        <div class="mt-8 sm:mt-10 flex flex-wrap items-center gap-4">
+          <a href="#convention" class="btn-flashy inline-flex items-center gap-3 px-6 sm:px-8 py-4 text-sm sm:text-base rounded-sm">
+            <span>Accéder à la Convention Collective</span>
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="square" d="M5 12h14m-6-6 6 6-6 6" />
+            </svg>
+          </a>
+          <a href="#adherer" class="inline-flex items-center px-6 py-4 text-sm sm:text-base font-display font-semibold uppercase tracking-wider border border-white/30 text-white hover:border-white hover:bg-white/5 transition-colors rounded-sm">
+            Contacter un délégué
+          </a>
+        </div>
+      </div>
+
+      <!-- 3 Cartes d'accès rapide -->
+      <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full pt-8">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
+          <!-- Carte 1 -->
+          <a href="#convention" class="group bg-[#181818]/90 border border-white/15 accent-border-hover p-6 transition-all duration-200 rounded-sm">
+            <div class="flex items-center justify-between mb-4">
+              <span class="font-mono text-xs uppercase tracking-widest accent-text">01 / DROITS</span>
+              <svg class="w-5 h-5 text-neutral-400 group-hover:text-white transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="square" d="M7 17 17 7M7 7h10v10" />
+              </svg>
+            </div>
+            <h2 class="font-display font-bold text-xl text-white">Consulter la Convention</h2>
+            <p class="mt-2 text-sm text-neutral-400">Recherchez un article, une prime ou un délai de préavis en direct depuis votre téléphone.</p>
+          </a>
+
+          <!-- Carte 2 -->
+          <a href="#adherer" class="group bg-[#181818]/90 border border-white/15 accent-border-hover p-6 transition-all duration-200 rounded-sm">
+            <div class="flex items-center justify-between mb-4">
+              <span class="font-mono text-xs uppercase tracking-widest accent-text">02 / TERRAIN</span>
+              <svg class="w-5 h-5 text-neutral-400 group-hover:text-white transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="square" d="M7 17 17 7M7 7h10v10" />
+              </svg>
+            </div>
+            <h2 class="font-display font-bold text-xl text-white">Contacter un délégué</h2>
+            <p class="mt-2 text-sm text-neutral-400">Échange 100 % confidentiel sur vos horaires, un litige, un arrêt ou un entretien préalable.</p>
+          </a>
+
+          <!-- Carte 3 -->
+          <a href="#adherer" class="group bg-[#181818]/90 border border-white/15 accent-border-hover p-6 transition-all duration-200 rounded-sm">
+            <div class="flex items-center justify-between mb-4">
+              <span class="font-mono text-xs uppercase tracking-widest accent-text">03 / COLLECTIF</span>
+              <svg class="w-5 h-5 text-neutral-400 group-hover:text-white transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="square" d="M7 17 17 7M7 7h10v10" />
+              </svg>
+            </div>
+            <h2 class="font-display font-bold text-xl text-white">Rejoindre le SITTA</h2>
+            <p class="mt-2 text-sm text-neutral-400">Renforcez le poids des salariés du transport aérien lors des NAO et des élections CSE.</p>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== SECTION CENTRALE : LA CONVENTION COLLECTIVE ===================== -->
+    <section id="convention" class="bg-[#0a0a0a] text-white py-20 sm:py-24 border-b border-white/15">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- En-tête de section -->
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-8 border-b border-[#2a2a2a]">
+          <div>
+            <div class="inline-flex items-center gap-2 bg-[#141414] border border-[#2a2a2a] text-neutral-200 px-3 py-1 text-xs font-mono uppercase tracking-wider mb-4 rounded-sm">
+              <span class="w-2 h-2 accent-bg inline-block"></span>
+              <span>Dernière mise à jour : Décembre 2026</span>
+            </div>
+            <h2 class="font-display font-bold text-4xl sm:text-5xl tracking-tight text-white">
+              La Convention Collective
+            </h2>
+            <p class="mt-3 text-base sm:text-lg text-neutral-400 max-w-2xl">
+              Fiches synthétiques et repères clés du transport aérien, conçus pour être lus facilement sur mobile.
+            </p>
+          </div>
+
+          <button id="download-pdf-btn" type="button" class="btn-flashy shrink-0 inline-flex items-center justify-center gap-2.5 px-6 py-3.5 text-sm rounded-sm">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="square" d="M12 3v12m0 0-4-4m4 4 4-4M4 17v3h16v-3" />
+            </svg>
+            <span>Télécharger le PDF intégral</span>
+          </button>
+        </div>
+
+        <!-- Moteur de recherche en direct -->
+        <div class="mt-8">
+          <label for="ccn-search" class="sr-only">Rechercher dans la convention collective</label>
+          <div class="relative">
+            <svg class="w-5 h-5 accent-text absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="11" cy="11" r="7" />
+              <path stroke-linecap="square" d="m20 20-3.5-3.5" />
+            </svg>
+            <input
+              id="ccn-search"
+              type="search"
+              placeholder="Rechercher un mot-clé (ex: prime de nuit, repos, 13e mois, préavis, maladie...)"
+              class="sitta-input w-full pl-12 pr-24 py-4 bg-[#1a1a1a] border border-[#2a2a2a] text-white placeholder-neutral-500 font-medium text-base rounded-sm transition-colors"
+            />
+            <button id="clear-search" type="button" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-xs font-mono uppercase accent-bg px-2.5 py-1.5 rounded-sm font-bold">
+              Effacer
+            </button>
+          </div>
+          <div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-neutral-400 font-mono">
+            <span id="search-count">5 thématiques affichées</span>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" class="quick-tag bg-[#141414] border border-[#2a2a2a] text-neutral-300 hover:text-white hover:border-white px-2.5 py-1 rounded-sm transition-colors" data-query="nuit">prime de nuit</button>
+              <button type="button" class="quick-tag bg-[#141414] border border-[#2a2a2a] text-neutral-300 hover:text-white hover:border-white px-2.5 py-1 rounded-sm transition-colors" data-query="repos">repos</button>
+              <button type="button" class="quick-tag bg-[#141414] border border-[#2a2a2a] text-neutral-300 hover:text-white hover:border-white px-2.5 py-1 rounded-sm transition-colors" data-query="maladie">maladie</button>
+              <button type="button" class="quick-tag bg-[#141414] border border-[#2a2a2a] text-neutral-300 hover:text-white hover:border-white px-2.5 py-1 rounded-sm transition-colors" data-query="préavis">préavis</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Accordéons de la Convention Collective -->
+        <div id="accordion-list" class="mt-8 space-y-4">
+          <!-- Thème 1 -->
+          <div class="accordion-item open border border-[#2a2a2a] bg-[#141414] rounded-sm transition-all duration-200" data-theme="remuneration">
+            <button type="button" class="accordion-trigger w-full flex items-center justify-between gap-4 p-5 sm:p-6 text-left hover:bg-[#1a1a1a] transition-colors">
+              <div class="flex items-center gap-4">
+                <span class="font-mono text-xs font-bold px-2.5 py-1 accent-bg rounded-sm">01</span>
+                <h3 class="font-display font-bold text-xl sm:text-2xl text-white">Rémunération &amp; Primes</h3>
+              </div>
+              <span class="accordion-icon text-3xl font-light leading-none text-neutral-400 select-none">+</span>
+            </button>
+            <div class="accordion-content">
+              <div class="accordion-inner">
+                <div class="px-5 sm:px-6 pb-6 pt-4 border-t border-[#2a2a2a] space-y-4 text-sm sm:text-base text-neutral-300">
+                  <div class="article-entry">
+                    <h4 class="font-bold text-white">Prime de nuit (21h00 – 06h00)</h4>
+                    <p class="mt-1 text-neutral-400">Majoration horaire applicable aux heures effectuées en plage nocturne selon les modalités conventionnelles et accords d'entreprise. Vérifiez le décompte exact sur votre bulletin de paie.</p>
+                  </div>
+                  <div class="article-entry border-t border-[#2a2a2a] pt-3">
+                    <h4 class="font-bold text-white">Indemnité de panier / repas</h4>
+                    <p class="mt-1 text-neutral-400">Attribuée lorsque le temps de vacation ne permet pas de prendre un repas dans des conditions habituelles (horaires décalés, travail sur piste ou de nuit).</p>
+                  </div>
+                  <div class="article-entry border-t border-[#2a2a2a] pt-3">
+                    <h4 class="font-bold text-white">Prime d'ancienneté &amp; 13e mois</h4>
+                    <p class="mt-1 text-neutral-400">Progression par paliers d'ancienneté dans la branche et versement du 13e mois (ou gratification annuelle équivalente) au prorata du temps de présence sur l'année civile.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Thème 2 -->
+          <div class="accordion-item border border-[#2a2a2a] bg-[#141414] rounded-sm transition-all duration-200" data-theme="temps">
+            <button type="button" class="accordion-trigger w-full flex items-center justify-between gap-4 p-5 sm:p-6 text-left hover:bg-[#1a1a1a] transition-colors">
+              <div class="flex items-center gap-4">
+                <span class="font-mono text-xs font-bold px-2.5 py-1 accent-bg rounded-sm">02</span>
+                <h3 class="font-display font-bold text-xl sm:text-2xl text-white">Temps de travail &amp; Repos</h3>
+              </div>
+              <span class="accordion-icon text-3xl font-light leading-none text-neutral-400 select-none">+</span>
+            </button>
+            <div class="accordion-content">
+              <div class="accordion-inner">
+                <div class="px-5 sm:px-6 pb-6 pt-4 border-t border-[#2a2a2a] space-y-4 text-sm sm:text-base text-neutral-300">
+                  <div class="article-entry">
+                    <h4 class="font-bold text-white">Rotations &amp; délais de prévenance</h4>
+                    <p class="mt-1 text-neutral-400">Les plannings de rotations et de vacations doivent être communiqués à l'avance. Toute modification tardive est encadrée par les règles de délai de prévenance.</p>
+                  </div>
+                  <div class="article-entry border-t border-[#2a2a2a] pt-3">
+                    <h4 class="font-bold text-white">Repos quotidien, hebdomadaire &amp; repos compensateur</h4>
+                    <p class="mt-1 text-neutral-400">Respect impératif de la durée minimale de repos entre deux services. Les heures supplémentaires et le travail de nuit ouvrent droit à un repos compensateur de remplacement selon les seuils atteints.</p>
+                  </div>
+                  <div class="article-entry border-t border-[#2a2a2a] pt-3">
+                    <h4 class="font-bold text-white">Astreintes &amp; amplitudes horaires</h4>
+                    <p class="mt-1 text-neutral-400">Toute période d'astreinte doit faire l'objet d'une compensation financière ou en repos. L'amplitude maximale journalière reste strictement plafonnée.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Thème 3 -->
+          <div class="accordion-item border border-[#2a2a2a] bg-[#141414] rounded-sm transition-all duration-200" data-theme="conges">
+            <button type="button" class="accordion-trigger w-full flex items-center justify-between gap-4 p-5 sm:p-6 text-left hover:bg-[#1a1a1a] transition-colors">
+              <div class="flex items-center gap-4">
+                <span class="font-mono text-xs font-bold px-2.5 py-1 accent-bg rounded-sm">03</span>
+                <h3 class="font-display font-bold text-xl sm:text-2xl text-white">Congés &amp; Absences</h3>
+              </div>
+              <span class="accordion-icon text-3xl font-light leading-none text-neutral-400 select-none">+</span>
+            </button>
+            <div class="accordion-content">
+              <div class="accordion-inner">
+                <div class="px-5 sm:px-6 pb-6 pt-4 border-t border-[#2a2a2a] space-y-4 text-sm sm:text-base text-neutral-300">
+                  <div class="article-entry">
+                    <h4 class="font-bold text-white">Congés payés annuels</h4>
+                    <p class="mt-1 text-neutral-400">Acquisition mensuelle de 2,5 jours ouvrables (ou 2,08 jours ouvrés) et règles de fractionnement lorsque tout le congé principal n'est pas pris entre mai et octobre.</p>
+                  </div>
+                  <div class="article-entry border-t border-[#2a2a2a] pt-3">
+                    <h4 class="font-bold text-white">Congés exceptionnels pour événements familiaux</h4>
+                    <p class="mt-1 text-neutral-400">Autorisations d'absence rémunérées (mariage, PACS, naissance, adoption, décès d'un proche, enfant malade) sans diminution de salaire ni perte de prime.</p>
+                  </div>
+                  <div class="article-entry border-t border-[#2a2a2a] pt-3">
+                    <h4 class="font-bold text-white">Jours fériés travaillés</h4>
+                    <p class="mt-1 text-neutral-400">Majoration spécifique ou journée de récupération pour les salariés mobilisés les jours fériés afin d'assurer la continuité du trafic aérien.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Thème 4 -->
+          <div class="accordion-item border border-[#2a2a2a] bg-[#141414] rounded-sm transition-all duration-200" data-theme="sante">
+            <button type="button" class="accordion-trigger w-full flex items-center justify-between gap-4 p-5 sm:p-6 text-left hover:bg-[#1a1a1a] transition-colors">
+              <div class="flex items-center gap-4">
+                <span class="font-mono text-xs font-bold px-2.5 py-1 accent-bg rounded-sm">04</span>
+                <h3 class="font-display font-bold text-xl sm:text-2xl text-white">Santé, Sécurité &amp; Prévoyance</h3>
+              </div>
+              <span class="accordion-icon text-3xl font-light leading-none text-neutral-400 select-none">+</span>
+            </button>
+            <div class="accordion-content">
+              <div class="accordion-inner">
+                <div class="px-5 sm:px-6 pb-6 pt-4 border-t border-[#2a2a2a] space-y-4 text-sm sm:text-base text-neutral-300">
+                  <div class="article-entry">
+                    <h4 class="font-bold text-white">Maintien de salaire en arrêt maladie</h4>
+                    <p class="mt-1 text-neutral-400">Complément employeur et relais prévoyance permettant de maintenir la rémunération en cas d'arrêt maladie, d'accident du travail ou de maladie professionnelle, selon l'ancienneté.</p>
+                  </div>
+                  <div class="article-entry border-t border-[#2a2a2a] pt-3">
+                    <h4 class="font-bold text-white">Visite médicale &amp; suivi renforcé</h4>
+                    <p class="mt-1 text-neutral-400">Suivi individuel renforcé pour les métiers exposés (travail de nuit, port de charges, sécurité aérienne, piste). Le temps passé en visite est assimilé à du temps de travail effectif.</p>
+                  </div>
+                  <div class="article-entry border-t border-[#2a2a2a] pt-3">
+                    <h4 class="font-bold text-white">Inaptitude &amp; reclassement</h4>
+                    <p class="mt-1 text-neutral-400">Obligation de recherche de reclassement loyal et consultation des représentants du personnel (CSE) avant toute mesure de rupture pour inaptitude.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Thème 5 -->
+          <div class="accordion-item border border-[#2a2a2a] bg-[#141414] rounded-sm transition-all duration-200" data-theme="rupture">
+            <button type="button" class="accordion-trigger w-full flex items-center justify-between gap-4 p-5 sm:p-6 text-left hover:bg-[#1a1a1a] transition-colors">
+              <div class="flex items-center gap-4">
+                <span class="font-mono text-xs font-bold px-2.5 py-1 accent-bg rounded-sm">05</span>
+                <h3 class="font-display font-bold text-xl sm:text-2xl text-white">Rupture du contrat &amp; Préavis</h3>
+              </div>
+              <span class="accordion-icon text-3xl font-light leading-none text-neutral-400 select-none">+</span>
+            </button>
+            <div class="accordion-content">
+              <div class="accordion-inner">
+                <div class="px-5 sm:px-6 pb-6 pt-4 border-t border-[#2a2a2a] space-y-4 text-sm sm:text-base text-neutral-300">
+                  <div class="article-entry">
+                    <h4 class="font-bold text-white">Démission &amp; durée du préavis</h4>
+                    <p class="mt-1 text-neutral-400">La durée du préavis varie selon votre catégorie professionnelle (ouvriers/employés, agents de maîtrise, cadres) et votre ancienneté.</p>
+                  </div>
+                  <div class="article-entry border-t border-[#2a2a2a] pt-3">
+                    <h4 class="font-bold text-white">Licenciement &amp; assistance lors de l'entretien</h4>
+                    <p class="mt-1 text-neutral-400">Vous avez le droit de vous faire assister par un représentant du personnel lors de tout entretien préalable. Contactez immédiatement un délégué SITTA avant le rendez-vous.</p>
+                  </div>
+                  <div class="article-entry border-t border-[#2a2a2a] pt-3">
+                    <h4 class="font-bold text-white">Indemnités &amp; solde de tout compte</h4>
+                    <p class="mt-1 text-neutral-400">Calcul comparatif entre l'indemnité légale et l'indemnité conventionnelle : la formule la plus favorable au salarié s'applique systématiquement.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- État vide si aucun résultat -->
+        <div id="no-results" class="hidden mt-8 p-8 text-center border border-dashed border-[#2a2a2a] bg-[#141414] rounded-sm">
+          <p class="font-display font-bold text-lg text-white">Aucun article trouvé pour cette recherche.</p>
+          <p class="mt-1 text-sm text-neutral-400">Essayez un autre mot-clé ou contactez directement un délégué SITTA.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== SECTION ACTUALITÉS & COMMUNIQUÉS ===================== -->
+    <section id="actualites" class="bg-[#0a0a0a] py-20 sm:py-24 border-b border-white/15">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12">
+          <div>
+            <span class="font-mono text-xs uppercase tracking-widest accent-text">En direct du terrain</span>
+            <h2 class="mt-2 font-display font-bold text-4xl sm:text-5xl text-white tracking-tight">
+              Actualités &amp; Communiqués
+            </h2>
+          </div>
+          <span class="text-xs font-mono uppercase text-neutral-400 border border-white/20 px-3 py-1.5 w-fit">NAO • CSE • Alertes sociales</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <!-- Actu 1 -->
+          <article class="bg-[#181818] border border-white/15 accent-border-hover p-6 sm:p-7 flex flex-col justify-between transition-all duration-200 rounded-sm">
+            <div>
+              <div class="flex items-center justify-between text-xs font-mono mb-5">
+                <span class="px-2 py-0.5 accent-bg font-bold">NAO 2026</span>
+                <span class="text-neutral-400">18 Déc. 2026</span>
+              </div>
+              <h3 class="font-display font-bold text-xl text-white leading-snug">
+                Revalorisation salariale et prime de panier : le SITTA maintient la pression
+              </h3>
+              <p class="mt-3 text-sm text-neutral-400 leading-relaxed">
+                Face à l'inflation et à l'intensification des cadences sur les plates-formes aéroportuaires, nous exigeons une augmentation générale concrète et non des primes ponctuelles.
+              </p>
+            </div>
+            <div class="mt-6 pt-4 border-t border-white/10">
+              <a href="#adherer" class="text-xs font-mono uppercase tracking-wider text-white hover:underline inline-flex items-center gap-2">
+                <span>Lire la position du syndicat</span>
+                <span class="accent-text">→</span>
+              </a>
+            </div>
+          </article>
+
+          <!-- Actu 2 -->
+          <article class="bg-[#181818] border border-white/15 accent-border-hover p-6 sm:p-7 flex flex-col justify-between transition-all duration-200 rounded-sm">
+            <div>
+              <div class="flex items-center justify-between text-xs font-mono mb-5">
+                <span class="px-2 py-0.5 bg-white text-[#0a0a0a] font-bold">CSE</span>
+                <span class="text-neutral-400">09 Déc. 2026</span>
+              </div>
+              <h3 class="font-display font-bold text-xl text-white leading-snug">
+                Compte rendu : plannings d'hiver et respect des repos compensateurs
+              </h3>
+              <p class="mt-3 text-sm text-neutral-400 leading-relaxed">
+                Nos élus ont rappelé la stricte obligation de prévenance avant toute modification de rotation. Plusieurs anomalies de décompte d'heures de nuit ont été signalées.
+              </p>
+            </div>
+            <div class="mt-6 pt-4 border-t border-white/10">
+              <a href="#convention" class="text-xs font-mono uppercase tracking-wider text-white hover:underline inline-flex items-center gap-2">
+                <span>Vérifier mes droits au repos</span>
+                <span class="accent-text">→</span>
+              </a>
+            </div>
+          </article>
+
+          <!-- Actu 3 -->
+          <article class="bg-[#181818] border border-white/15 accent-border-hover p-6 sm:p-7 flex flex-col justify-between transition-all duration-200 rounded-sm">
+            <div>
+              <div class="flex items-center justify-between text-xs font-mono mb-5">
+                <span class="px-2 py-0.5 border accent-border accent-text font-bold">ALERTE</span>
+                <span class="text-neutral-400">02 Déc. 2026</span>
+              </div>
+              <h3 class="font-display font-bold text-xl text-white leading-snug">
+                Conditions de travail sur piste : droit d'alerte et équipements grand froid
+              </h3>
+              <p class="mt-3 text-sm text-neutral-400 leading-relaxed">
+                Le SITTA rappelle que la sécurité prime sur la ponctualité des vols. Tout équipement défectueux ou manque de personnel doit être remonté immédiatement.
+              </p>
+            </div>
+            <div class="mt-6 pt-4 border-t border-white/10">
+              <a href="#adherer" class="text-xs font-mono uppercase tracking-wider text-white hover:underline inline-flex items-center gap-2">
+                <span>Effectuer un signalement</span>
+                <span class="accent-text">→</span>
+              </a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== SECTION ADHÉRER / CONTACT CONFIDENTIEL ===================== -->
+    <section id="adherer" class="bg-[#0a0a0a] py-20 sm:py-24">
+      <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center mb-10 sm:mb-12">
+          <span class="font-mono text-xs uppercase tracking-widest accent-text">Échange strictement confidentiel</span>
+          <h2 class="mt-2 font-display font-bold text-4xl sm:text-5xl text-white tracking-tight">
+            Adhérer / Contact
+          </h2>
+          <p class="mt-3 text-neutral-400 text-sm sm:text-base max-w-xl mx-auto">
+            Une question juridique, un souhait d'adhésion ou un signalement terrain ? Ce formulaire est réservé exclusivement aux délégués SITTA.
+          </p>
+        </div>
+
+        <div class="bg-[#181818] border border-white/15 p-6 sm:p-10 rounded-sm">
+          <form id="contact-form" class="space-y-5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+              <div>
+                <label for="nom" class="block text-xs font-mono uppercase tracking-wider text-neutral-300 mb-2">
+                  Nom / Prénom <span class="text-neutral-500">(optionnel)</span>
+                </label>
+                <input id="nom" name="nom" type="text" placeholder="Anonyme ou votre nom" class="sitta-input w-full bg-[#0a0a0a] border border-white/20 px-4 py-3 text-white placeholder-neutral-500 rounded-sm" />
+              </div>
+
+              <div>
+                <label for="email" class="block text-xs font-mono uppercase tracking-wider text-neutral-300 mb-2">
+                  Email <span class="accent-text">*</span>
+                </label>
+                <input id="email" name="email" type="email" required placeholder="nom@email.com (perso recommandé)" class="sitta-input w-full bg-[#0a0a0a] border border-white/20 px-4 py-3 text-white placeholder-neutral-500 rounded-sm" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+              <div>
+                <label for="site" class="block text-xs font-mono uppercase tracking-wider text-neutral-300 mb-2">
+                  Site / Aéroport
+                </label>
+                <input id="site" name="site" type="text" placeholder="Ex: Roissy CDG, Orly, Lyon..." class="sitta-input w-full bg-[#0a0a0a] border border-white/20 px-4 py-3 text-white placeholder-neutral-500 rounded-sm" />
+              </div>
+
+              <div>
+                <label for="sujet" class="block text-xs font-mono uppercase tracking-wider text-neutral-300 mb-2">
+                  Sujet <span class="accent-text">*</span>
+                </label>
+                <select id="sujet" name="sujet" required class="sitta-input w-full bg-[#0a0a0a] border border-white/20 px-4 py-3 text-white rounded-sm">
+                  <option value="Question juridique">Question juridique</option>
+                  <option value="Adhésion">Adhésion au SITTA</option>
+                  <option value="Signalement">Signalement terrain / Alerte</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label for="message" class="block text-xs font-mono uppercase tracking-wider text-neutral-300 mb-2">
+                Message <span class="accent-text">*</span>
+              </label>
+              <textarea id="message" name="message" rows="5" required placeholder="Expliquez brièvement votre situation ou votre demande..." class="sitta-input w-full bg-[#0a0a0a] border border-white/20 px-4 py-3 text-white placeholder-neutral-500 rounded-sm resize-y"></textarea>
+            </div>
+
+            <div class="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <p class="text-xs text-neutral-500">
+                Aucune donnée n'est partagée avec l'employeur. Réponse sous 24 à 48h ouvrées.
+              </p>
+              <button type="submit" class="btn-flashy px-8 py-4 text-sm rounded-sm shrink-0">
+                Envoyer en toute confidentialité
+              </button>
+            </div>
+          </form>
+
+          <!-- Message de confirmation interactif -->
+          <div id="form-success" class="hidden text-center py-8 space-y-4">
+            <div class="w-12 h-12 mx-auto accent-bg flex items-center justify-center rounded-sm">
+              <svg class="w-7 h-7 text-[#0a0a0a]" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                <path stroke-linecap="square" d="M5 13l4 4L19 7" />
+              </svg>
+            </div>
+            <h3 class="font-display font-bold text-2xl text-white">Message transmis avec succès</h3>
+            <p class="text-neutral-400 text-sm max-w-md mx-auto">
+              Un délégué du SITTA prendra connaissance de votre demande et vous répondra de manière confidentielle à l'adresse indiquée.
+            </p>
+            <button id="reset-form-btn" type="button" class="mt-2 inline-block text-xs font-mono uppercase tracking-wider border border-white/30 px-4 py-2 text-white hover:border-white rounded-sm">
+              Envoyer un autre message
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================== FOOTER MINIMALISTE ===================== -->
+  <footer class="bg-[#0a0a0a] border-t border-white/15 py-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 accent-bg inline-block"></span>
+          <span class="font-display font-bold text-xl text-white">SITTA</span>
+        </div>
+        <p class="mt-1 text-xs text-neutral-500">
+          Syndicat Indépendant du Transport et du Transport Aérien — © 2026
+        </p>
+      </div>
+      <div class="flex flex-wrap gap-6 text-xs font-mono uppercase text-neutral-400">
+        <a href="#convention" class="hover:text-white">Convention</a>
+        <a href="#actualites" class="hover:text-white">Communiqués</a>
+        <a href="#adherer" class="hover:text-white">Mentions légales</a>
+        <a href="#adherer" class="hover:text-white">Confidentialité (RGPD)</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================== SÉLECTEUR DE COULEUR DYNAMIQUE (BAS DROITE) ===================== -->
+  <div class="fixed bottom-4 right-4 z-50 flex items-center gap-2 bg-[#181818]/95 backdrop-blur border border-white/25 px-3 py-2 rounded-sm shadow-2xl" title="Tester la couleur d'accentuation SITTA">
+    <span class="hidden sm:inline text-[10px] font-mono uppercase tracking-wider text-neutral-400 mr-1">DA</span>
+    <button type="button" data-color="#00FFFF" data-glow="rgba(0, 255, 255, 0.25)" aria-label="Accent Cyan" class="theme-dot w-5 h-5 rounded-full bg-[#00FFFF] border-2 border-white transition-transform hover:scale-110"></button>
+    <button type="button" data-color="#FF00FF" data-glow="rgba(255, 0, 255, 0.25)" aria-label="Accent Magenta" class="theme-dot w-5 h-5 rounded-full bg-[#FF00FF] border-2 border-transparent opacity-75 hover:opacity-100 transition-transform hover:scale-110"></button>
+    <button type="button" data-color="#39FF14" data-glow="rgba(57, 255, 20, 0.25)" aria-label="Accent Vert néon" class="theme-dot w-5 h-5 rounded-full bg-[#39FF14] border-2 border-transparent opacity-75 hover:opacity-100 transition-transform hover:scale-110"></button>
+  </div>
+
+  <!-- ===================== TOAST DE NOTIFICATION ===================== -->
+  <div id="toast" class="fixed bottom-4 left-4 z-50 bg-[#0a0a0a] text-white border accent-border px-4 py-3 text-xs font-mono uppercase tracking-wider rounded-sm shadow-xl pointer-events-none">
+    Notification
+  </div>
+
+  <!-- ===================== SCRIPTS INTERACTIFS ===================== -->
+  <script>
+    // 1. Toast utilitaire (remplace alert)
+    const toastEl = document.getElementById('toast');
+    let toastTimer = null;
+    function showToast(message) {
+      toastEl.textContent = message;
+      toastEl.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastEl.classList.remove('show');
+      }, 2800);
+    }
+
+    // 2. Sélecteur de couleur d'accentuation en direct
+    const root = document.documentElement;
+    const themeDots = document.querySelectorAll('.theme-dot');
+
+    themeDots.forEach((dot) => {
+      dot.addEventListener('click', () => {
+        const color = dot.dataset.color;
+        const glow = dot.dataset.glow;
+        root.style.setProperty('--accent', color);
+        root.style.setProperty('--accent-glow', glow);
+
+        themeDots.forEach((d) => {
+          d.classList.remove('border-white', 'opacity-100');
+          d.classList.add('border-transparent', 'opacity-75');
+        });
+        dot.classList.remove('border-transparent', 'opacity-75');
+        dot.classList.add('border-white', 'opacity-100');
+
+        const label = color === '#00FFFF' ? 'Cyan' : color === '#FF00FF' ? 'Magenta' : 'Vert néon';
+        showToast('Thème actif : ' + label);
+      });
+    });
+
+    // 3. Menu mobile
+    const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    mobileMenuBtn.addEventListener('click', () => {
+      mobileMenu.classList.toggle('hidden');
+    });
+    mobileMenu.querySelectorAll('a').forEach((link) => {
+      link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+    });
+
+    // 4. Accordéons de la Convention Collective
+    const accordionItems = document.querySelectorAll('.accordion-item');
+    accordionItems.forEach((item) => {
+      const trigger = item.querySelector('.accordion-trigger');
+      trigger.addEventListener('click', () => {
+        item.classList.toggle('open');
+      });
+    });
+
+    // 5. Moteur de recherche en direct dans la Convention Collective
+    const searchInput = document.getElementById('ccn-search');
+    const clearBtn = document.getElementById('clear-search');
+    const searchCount = document.getElementById('search-count');
+    const noResults = document.getElementById('no-results');
+
+    function filterConvention(rawQuery) {
+      const query = rawQuery.trim().toLowerCase();
+      let visibleCount = 0;
+
+      clearBtn.classList.toggle('hidden', query.length === 0);
+
+      accordionItems.forEach((item) => {
+        const text = item.textContent.toLowerCase();
+        const matches = query === '' || text.includes(query);
+        item.classList.toggle('hidden', !matches);
+        if (matches) {
+          visibleCount++;
+          if (query.length > 0) {
+            item.classList.add('open');
+          }
+        }
+      });
+
+      if (query === '') {
+        searchCount.textContent = `${visibleCount} thématiques affichées`;
+      } else {
+        searchCount.textContent = `${visibleCount} thématique${visibleCount > 1 ? 's' : ''} trouvée${visibleCount > 1 ? 's' : ''}`;
+      }
+
+      noResults.classList.toggle('hidden', visibleCount > 0);
+    }
+
+    searchInput.addEventListener('input', (e) => filterConvention(e.target.value));
+    clearBtn.addEventListener('click', () => {
+      searchInput.value = '';
+      filterConvention('');
+      searchInput.focus();
+    });
+
+    document.querySelectorAll('.quick-tag').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        searchInput.value = btn.dataset.query;
+        filterConvention(btn.dataset.query);
+      });
+    });
+
+    // 6. Simulation téléchargement PDF intégral
+    document.getElementById('download-pdf-btn').addEventListener('click', () => {
+      showToast('Téléchargement simulé : Convention_SITTA_2026.pdf');
+    });
+
+    // 7. Formulaire de contact / adhésion confidentiel
+    const contactForm = document.getElementById('contact-form');
+    const formSuccess = document.getElementById('form-success');
+    const resetFormBtn = document.getElementById('reset-form-btn');
+
+    contactForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      contactForm.classList.add('hidden');
+      formSuccess.classList.remove('hidden');
+      showToast('Demande envoyée de façon confidentielle');
+    });
+
+    resetFormBtn.addEventListener('click', () => {
+      contactForm.reset();
+      formSuccess.classList.add('hidden');
+      contactForm.classList.remove('hidden');
+    });
+  </script>
+</body>
+</html>
