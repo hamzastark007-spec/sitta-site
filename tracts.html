@@ -1,1 +1,156 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SITTA — Les Tracts</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --accent: #00FFFF;
+      --accent-glow: rgba(0, 255, 255, 0.25);
+    }
+    body {
+      background: #0a0a0a;
+      color: #fff;
+      font-family: 'Inter', sans-serif;
+    }
+    .font-display { font-family: 'Space Grotesk', sans-serif; }
+    .accent-bg { background: var(--accent); color: #0a0a0a; }
+    .accent-text { color: var(--accent); }
+    .accent-border-hover:hover {
+      border-color: var(--accent);
+      box-shadow: 0 0 22px var(--accent-glow);
+    }
+  </style>
+</head>
+<body class="antialiased">
+  <header class="sticky top-0 z-40 bg-[#0a0a0a]/95 backdrop-blur border-b border-white/15">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <a href="index.html" class="flex items-center gap-2.5">
+        <span class="w-3 h-3 accent-bg inline-block"></span>
+        <span class="font-display font-bold text-xl tracking-tight">SITTA</span>
+        <span class="text-xs font-mono uppercase text-neutral-400 hidden sm:inline">/ Tracts</span>
+      </a>
+      <div class="flex items-center gap-3">
+        <input
+          id="tract-filter"
+          type="search"
+          placeholder="N° (ex: 12)..."
+          class="w-32 sm:w-44 bg-[#141414] border border-[#2a2a2a] px-3 py-1.5 text-sm text-white placeholder-neutral-500 rounded-sm focus:outline-none focus:border-[var(--accent)]"
+        />
+        <a href="index.html" class="px-3 py-1.5 text-xs font-mono uppercase border border-white/25 hover:border-white rounded-sm">
+          Retour site
+        </a>
+      </div>
+    </div>
+  </header>
 
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <div class="flex flex-wrap items-end justify-between gap-4 mb-8">
+      <div>
+        <span class="font-mono text-xs uppercase tracking-widest accent-text">Archives Terrain</span>
+        <h1 class="font-display font-bold text-4xl sm:text-5xl mt-1">Les tracts SITTA</h1>
+      </div>
+      <span id="tract-count" class="text-xs font-mono uppercase text-neutral-400 border border-white/20 px-3 py-1.5">33 documents</span>
+    </div>
+
+    <div id="sitta-tracts-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4"></div>
+  </main>
+
+  <!-- Modale aperçu -->
+  <div id="sitta-tract-modal" class="hidden fixed inset-0 bg-black/90 z-50 p-4 sm:p-6 items-center justify-center">
+    <div class="bg-[#141414] border border-[#2a2a2a] w-full max-w-4xl max-h-[92vh] flex flex-col rounded-sm overflow-hidden">
+      <div class="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-b border-[#2a2a2a]">
+        <strong id="sitta-tract-title" class="font-display text-lg"></strong>
+        <div class="flex items-center gap-2">
+          <button id="sitta-tract-prev" type="button" class="px-3 py-1.5 bg-[#1a1a1a] border border-[#2a2a2a] text-xs font-mono uppercase rounded-sm">← Préc.</button>
+          <button id="sitta-tract-next" type="button" class="px-3 py-1.5 bg-[#1a1a1a] border border-[#2a2a2a] text-xs font-mono uppercase rounded-sm">Suiv. →</button>
+          <a id="sitta-tract-download" href="#" download class="px-3 py-1.5 accent-bg font-bold text-xs uppercase rounded-sm">Télécharger</a>
+          <button id="sitta-tract-close" type="button" class="px-3 py-1.5 bg-[#2a2a2a] text-xs font-mono uppercase rounded-sm">Fermer</button>
+        </div>
+      </div>
+      <div class="overflow-auto p-4 sm:p-6 flex justify-center bg-[#0a0a0a] flex-1">
+        <img id="sitta-tract-img" src="" alt="" class="max-w-full h-auto object-contain" />
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const TOTAL = 33;
+      const grid = document.getElementById('sitta-tracts-grid');
+      const filterInput = document.getElementById('tract-filter');
+      const countEl = document.getElementById('tract-count');
+      const modal = document.getElementById('sitta-tract-modal');
+      const imgEl = document.getElementById('sitta-tract-img');
+      const titleEl = document.getElementById('sitta-tract-title');
+      const dl = document.getElementById('sitta-tract-download');
+      let currentIndex = 1;
+
+      const items = Array.from({ length: TOTAL }, (_, idx) => idx + 1);
+
+      function render(list) {
+        grid.innerHTML = '';
+        countEl.textContent = `${list.length} document${list.length > 1 ? 's' : ''}`;
+        list.forEach((i) => {
+          const file = `tracts/tract${i}.jpeg`;
+          const label = `Tract ${i}`;
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.className = 'group text-left bg-[#141414] border border-[#2a2a2a] accent-border-hover p-2.5 rounded-sm transition-all';
+          card.innerHTML =
+            `<div class="aspect-[3/4] bg-[#1a1a1a] overflow-hidden mb-2 rounded-sm">` +
+              `<img src="${file}" alt="${label}" loading="lazy" class="w-full h-full object-cover grayscale contrast-110 group-hover:grayscale-0 transition-all duration-200">` +
+            `</div>` +
+            `<div class="font-mono text-xs font-bold text-white">${label}</div>`;
+          card.addEventListener('click', () => openTract(i));
+          grid.appendChild(card);
+        });
+      }
+
+      function openTract(i) {
+        currentIndex = ((i - 1 + TOTAL) % TOTAL) + 1;
+        const file = `tracts/tract${currentIndex}.jpeg`;
+        const label = `Tract ${currentIndex}`;
+        titleEl.textContent = label;
+        imgEl.src = file;
+        imgEl.alt = label;
+        dl.href = file;
+        dl.download = `tract${currentIndex}.jpeg`;
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeTract() {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        imgEl.src = '';
+      }
+
+      filterInput.addEventListener('input', (e) => {
+        const q = e.target.value.trim().toLowerCase();
+        if (!q) return render(items);
+        const filtered = items.filter((i) => String(i).includes(q) || `tract ${i}`.includes(q));
+        render(filtered);
+      });
+
+      document.getElementById('sitta-tract-prev').addEventListener('click', () => openTract(currentIndex - 1));
+      document.getElementById('sitta-tract-next').addEventListener('click', () => openTract(currentIndex + 1));
+      document.getElementById('sitta-tract-close').addEventListener('click', closeTract);
+      modal.addEventListener('click', (e) => { if (e.target === modal) closeTract(); });
+      document.addEventListener('keydown', (e) => {
+        if (modal.classList.contains('hidden')) return;
+        if (e.key === 'Escape') closeTract();
+        if (e.key === 'ArrowLeft') openTract(currentIndex - 1);
+        if (e.key === 'ArrowRight') openTract(currentIndex + 1);
+      });
+
+      render(items);
+    })();
+  </script>
+</body>
+</html>
