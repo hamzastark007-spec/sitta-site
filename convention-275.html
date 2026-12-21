@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="fr" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SITTA — CCN Transport aérien Personnel au sol (IDCC 275)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root { --accent: #00FFFF; --accent-glow: rgba(0, 255, 255, 0.25); }
+    body { background: #0a0a0a; color: #fff; font-family: 'Inter', sans-serif; }
+    .font-display { font-family: 'Space Grotesk', sans-serif; }
+    .accent-bg { background: var(--accent); color: #0a0a0a; }
+    .accent-text { color: var(--accent); }
+    @media print {
+      header, #controls-bar, .no-print { display: none !important; }
+      body { background: #fff; color: #000; }
+    }
+  </style>
+</head>
+<body class="antialiased">
+  <header class="sticky top-0 z-40 bg-[#0a0a0a]/95 backdrop-blur border-b border-white/15">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <a href="index.html" class="flex items-center gap-2.5">
+        <span class="w-3 h-3 accent-bg inline-block"></span>
+        <span class="font-display font-bold text-xl tracking-tight">SITTA</span>
+        <span class="text-xs font-mono uppercase text-neutral-400 hidden sm:inline">/ IDCC 275</span>
+      </a>
+      <div class="flex items-center gap-2 no-print">
+        <a href="convention.html" class="px-3 py-1.5 text-xs font-mono uppercase border border-white/25 hover:border-white rounded-sm">IDCC 1391</a>
+        <a href="docs/CCN-TA-PS-edition-2019-VD-MAJ-29.05.19.pdf" download class="px-3 py-1.5 text-xs font-mono uppercase accent-bg font-bold rounded-sm">PDF 2019</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
+    <section class="bg-[#141414] border border-[#2a2a2a] p-6 rounded-sm space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
+        <span class="accent-text uppercase">IDCC 275 • Édition FNAM 2019</span>
+        <span class="text-neutral-400">Texte de base du 22 mai 1959 (étendu 1964)</span>
+      </div>
+      <h1 class="font-display font-bold text-3xl sm:text-4xl">
+        Convention collective nationale — Transport aérien (Personnel au sol)
+      </h1>
+      <p class="text-sm text-neutral-300 leading-relaxed">
+        Branche de rattachement du personnel au sol (codes NAF 51.10Z, 51.21Z, 52.23Z, drones civils).
+        Référence documentaire : fascicule édition 2019 (185 pages). Vérifiez les avenants salariaux et accords récents avant tout dossier.
+      </p>
+    </section>
+
+    <div id="controls-bar" class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
+      <input id="search-275" type="search" placeholder="Filtrer un article ou une annexe (ex: préavis, maladie, nuit, annexe IV)..." class="flex-1 bg-[#141414] border border-[#2a2a2a] px-4 py-2.5 text-sm text-white placeholder-neutral-500 rounded-sm focus:outline-none focus:border-[var(--accent)]" />
+      <button type="button" onclick="window.print()" class="px-4 py-2.5 text-xs font-mono uppercase border border-white/25 hover:border-white rounded-sm no-print">Imprimer / PDF</button>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <section class="bg-[#141414] border border-[#2a2a2a] p-5 rounded-sm">
+        <h2 class="font-display font-bold text-xl accent-text mb-3">Texte de base (Articles 1 à 44)</h2>
+        <ul id="list-base" class="space-y-1.5 text-sm text-neutral-300 font-mono"></ul>
+      </section>
+      <section class="bg-[#141414] border border-[#2a2a2a] p-5 rounded-sm">
+        <h2 class="font-display font-bold text-xl accent-text mb-3">Annexes &amp; Accords</h2>
+        <ul id="list-annexes" class="space-y-1.5 text-sm text-neutral-300 font-mono"></ul>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const BASE = [
+      "Art. 1 — Champ d'application (p. 6)", "Art. 2 — Durée, révision, conciliation, dénonciation (p. 7)",
+      "Art. 3 — Liberté syndicale et d'opinion (p. 8)", "Art. 4 — Exercice de l'action syndicale (p. 9)",
+      "Art. 5 — Relations syndicats / employeurs (p. 10)", "Art. 6 — Élections des représentants (p. 11)",
+      "Art. 7 — Délégués du personnel (p. 13)", "Art. 8 — Comité d'entreprise (p. 14)",
+      "Art. 9 — Postes à pourvoir (p. 15)", "Art. 10 — Embauche, examens ou essais (p. 16)",
+      "Art. 11 — Période d'essai (p. 17)", "Art. 12 — Remplacement provisoire (p. 18)",
+      "Art. 13 — Engagement (p. 19)", "Art. 14 — Déclassement (p. 20)",
+      "Art. 15 — Mutation métropole (p. 21)", "Art. 16 — Mutation hors métropole (p. 22)",
+      "Art. 17 — Préavis (p. 23)", "Art. 18 — Licenciements collectifs (p. 24)",
+      "Art. 19 — Conseil de discipline (p. 25)", "Art. 20 — Indemnité de licenciement (p. 26)",
+      "Art. 21 — Indemnité de départ à la retraite (p. 27)", "Art. 22 — Durée du travail (p. 28)",
+      "Art. 23 — Déplacement (p. 29)", "Art. 24 — Travail à temps partiel (p. 30)",
+      "Art. 25 — Absences (p. 33)", "Art. 26 — Accident - Maladie (p. 34)",
+      "Art. 27 — Congés payés (p. 35)", "Art. 28 — Parentalité (p. 36)",
+      "Art. 29 — Jours de fêtes légales (p. 37)", "Art. 30 — Congés exceptionnels (p. 38)",
+      "Art. 31 — Service militaire (p. 39)", "Art. 32 — Hygiène, sécurité, médecine (p. 40)",
+      "Art. 33 — Formation CHSCT < 300 salariés (p. 41)", "Art. 34 — Reclassement AT / MP (p. 42)",
+      "Art. 35 — Ancienneté (p. 43)", "Art. 36 — Gratification annuelle (p. 44)",
+      "Art. 37 — Indemnité de servitude (p. 45)", "Art. 38 — Femmes et jeunes salariés (p. 46)",
+      "Art. 39 — Apprentissage, formation (p. 47)", "Art. 40 — CPNE (p. 48)",
+      "Art. 41 — Conventions annexes (p. 50)", "Art. 42 — Avantages acquis (p. 51)",
+      "Art. 43 — Date d'application (p. 52)", "Art. 44 — Dépôt (p. 53)"
+    ];
+    const ANNEXES = [
+      "Annexe I — Cadres (p. 54)", "Annexe II — Agents d'encadrement et techniciens (p. 60)",
+      "Annexe III — Ouvriers et employés (p. 65)", "Annexe IV — Classifications / Avenant 91 (p. 70)",
+      "Annexe V — Formation professionnelle (p. 107)", "Annexe VI — Transfert de personnel escale (p. 134)",
+      "Avenant n° 93 — Salaires 2018 (p. 141)", "Accord travail de nuit — 14 janv. 2003 (p. 144)",
+      "Accord retraite — 13 avril 2005 (p. 149)", "Accord égalité femmes/hommes — 18 mars 2008 (p. 154)",
+      "Avenant n° 79 — Prévoyance & uniformes (p. 162)", "Accord prévoyance non cadre — 14 déc. 2017 (p. 164)",
+      "Avenant révision prévoyance — 15 fév. 2018 (p. 169)", "Fonds d'action sociale prévoyance (p. 172)",
+      "Accord dialogue social — 14 déc. 2017 (p. 176)"
+    ];
+
+    const input = document.getElementById('search-275');
+    const ulBase = document.getElementById('list-base');
+    const ulAnnexes = document.getElementById('list-annexes');
+
+    function render() {
+      const q = input.value.trim().toLowerCase();
+      const f = (arr) => arr.filter((x) => !q || x.toLowerCase().includes(q));
+      ulBase.innerHTML = f(BASE).map((x) => `<li class="py-1 border-b border-white/5">${x}</li>`).join('') || '<li class="text-neutral-500">Aucun résultat</li>';
+      ulAnnexes.innerHTML = f(ANNEXES).map((x) => `<li class="py-1 border-b border-white/5">${x}</li>`).join('') || '<li class="text-neutral-500">Aucun résultat</li>';
+    }
+    input.addEventListener('input', render);
+    render();
+  </script>
+</body>
+</html>
